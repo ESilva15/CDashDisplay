@@ -73,6 +73,7 @@ Curses::Screen mainScreen(gfx, UIDimensions(0, 0, TFT_HOR_RES, TFT_VER_RES),
 
 void setup() {
   psramInit();
+  Serial.setRxBufferSize(8192);
   Serial.begin(115200);
 
   // Initialize the debug serial object
@@ -126,7 +127,6 @@ void loop(void) {
       LOG_WARN(F("Failed to receive data from serial"));
       return;
     } else if (resp == 0) {
-      LOG_INFO(F("No data to receive\r\n"));
       return;
     }
 
@@ -187,32 +187,51 @@ void loop(void) {
       case CMDData: {
         LOG_DEBUG(F("Data Received: %d bytes\r\n"), resp);
         
-        int pos = 0;
-        
-        for (int k = 0; k < resp; k++) {
-            // Write 2 hex digits and a space to our local buffer
-            // %02X ensures leading zeros (e.g., 0A instead of A)
-            pos += sprintf(lineBuffer + pos, "%02X ", payload[k]);
-        
-            // Every 8 bytes OR if it's the very last byte in the payload
-            if ((k + 1) % 8 == 0 || k == resp - 1) {
-                // Send the completed line to the logger
-                // We use LOG_DEBUG or similar so we don't spam [WARN] on every line
-                LOG_DEBUG(F("%s\r\n"), lineBuffer);
-                
-                // Reset buffer position for the next line
-                pos = 0;
-                memset(lineBuffer, 0, sizeof(lineBuffer));
-            }
-        }
-        LOG_DEBUG(F("\r\n"));
+        // int pos = 0;
+        // for (int k = 0; k < resp; k++) {
+        //     // Write 2 hex digits and a space to our local buffer
+        //     // %02X ensures leading zeros (e.g., 0A instead of A)
+        //     pos += sprintf(lineBuffer + pos, "%02X ", payload[k]);
+        // 
+        //     // Every 8 bytes OR if it's the very last byte in the payload
+        //     if ((k + 1) % 8 == 0 || k == resp - 1) {
+        //         // Send the completed line to the logger
+        //         // We use LOG_DEBUG or similar so we don't spam [WARN] on every line
+        //         LOG_DEBUG(F("%s\r\n"), lineBuffer);
+        //         
+        //         // Reset buffer position for the next line
+        //         pos = 0;
+        //         memset(lineBuffer, 0, sizeof(lineBuffer));
+        //     }
+        // }
+        // LOG_DEBUG(F("\r\n"));
 
         Data::Parse(payload, resp, &mainScreen);
 
         break;
       }
       default:
-        LOG_WARN(F("Unknown Command: `%d` has not been implemented yet."), cmd);
+        LOG_ERROR(F("Command: %s\n"), CommandToStr(cmd));
+        LOG_ERROR(F("Unknown Command: `%02X` has not been implemented yet.\n"), cmd);
+        int pos = 0;
+        for (int k = 0; k < resp; k++) {
+            // Write 2 hex digits and a space to our local buffer
+            // %02X ensures leading zeros (e.g., 0A instead of A)
+            pos += sprintf(lineBuffer + pos, "%02X ", payload[k]);
+
+            // Every 8 bytes OR if it's the very last byte in the payload
+            if ((k + 1) % 8 == 0 || k == resp - 1) {
+                // Send the completed line to the logger
+                // We use LOG_DEBUG or similar so we don't spam [WARN] on every line
+                LOG_WARN(F("%s\r\n"), lineBuffer);
+                
+                // Reset buffer position for the next line
+                pos = 0;
+                memset(lineBuffer, 0, sizeof(lineBuffer));
+            }
+        }
+        LOG_WARN(F("\r\n"));
+        break;
     }
   }
 }

@@ -21,6 +21,10 @@ namespace WalkieTalkie {
   inline RecvState state = WaitingSTX;
   inline int16_t len = 0;
   inline uint8_t crc = 0;
+  inline Command tempCommand = CmdUnknown;
+  // Timing control
+  inline int64_t lastByteTime = 0;
+  inline int64_t SERIAL_TIMEOUT_MS = 15;
 
   inline static void resetBuffer() {
     bufferIndex = 0;

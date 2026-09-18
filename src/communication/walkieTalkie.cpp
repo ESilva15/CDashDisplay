@@ -16,12 +16,23 @@ namespace WalkieTalkie {
     }  
   }
 
-  static inline void RecvCMDRoutine(Command *command, byte *b) {
+  static inline void ResetStateMachine() {
+    state = WaitingSTX;
+    resetBuffer();
+  }
+
+  static inline void RecvCMDRoutine(byte *b) {
     LOG_TRACE(F("Reading the command byte\n"));
 
-    *command = Command(*b);
-    LOG_TRACE(F("  Command: %d\n"), *b);
+    uint8_t cmdVal = Command(*b);
+    if (cmdVal == 0 || cmdVal > CMDData) {
+      LOG_TRACE(F("Invalid CMD byte: 0x%02x. Resetting parser.\n"), cmdVal);
+      ResetStateMachine();
+      return;
+    }
 
+    LOG_TRACE(F("  Command: %d\n"), *b);
+    tempCommand = (Command)cmdVal;
     state = RecvLen;
 
     resetBuffer();
@@ -33,6 +44,13 @@ namespace WalkieTalkie {
     // we are currently using a int16_t for the len so: 2 bytes
     if (bufferIndex > 1) {
       len = buffer[0] | (buffer[1] << 8);
+
+      if (len > 2056 || len == 0) {
+        LOG_WARN(F("Corrupt length received: %d. Resetting parser.\n"), len);
+        ResetStateMachine();
+        return;
+      }
+
       LOG_TRACE(F("Len: %d\n"), len);
       state = RecvPayload;
       resetBuffer();
@@ -61,7 +79,7 @@ namespace WalkieTalkie {
     return 0;
   }
 
-  static inline int RecvETXRoutine(uint8_t *payload, byte *b) {
+  static inline int RecvETXRoutine(Command *command, uint8_t *payload, byte *b) {
     LOG_TRACE(F("READING ETX\n"));
     state = WaitingSTX;
 
@@ -73,15 +91,21 @@ namespace WalkieTalkie {
       LOG_TRACE(F("CRC don't match. Expected: %d, got: %d\n"), crc, computedCRC);
       return -2;
     } else {
+      *command = tempCommand;
       return len;
     }
   }
 
   int16_t RecvStream(Command *command, uint8_t *payload, uint16_t payloadMax) {
-    int16_t result = 0;
+    if (state != WaitingSTX && (millis() - lastByteTime > SERIAL_TIMEOUT_MS)) {
+      state = WaitingSTX;
+      resetBuffer();
+    }
 
     while (Serial.available() > 0) {
+      lastByteTime = millis();
       uint8_t byte = Serial.read();
+
       switch(state) {
         case WaitingSTX: {
           WaitingSTXRoutine(&byte);
@@ -89,7 +113,7 @@ namespace WalkieTalkie {
         }
 
         case RecvCMD: {
-          RecvCMDRoutine(command, &byte);
+          RecvCMDRoutine(&byte);
           break;
         }
 
@@ -109,12 +133,11 @@ namespace WalkieTalkie {
         }
 
         case RecvETX: {
-          result = RecvETXRoutine(payload, &byte);
-          break;
+          return RecvETXRoutine(command, payload, &byte);
         }
       }
     }
 
-    return result;
+    return 0;
   }
 };
