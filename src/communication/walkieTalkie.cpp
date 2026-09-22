@@ -21,11 +21,15 @@ namespace WalkieTalkie {
     resetBuffer();
   }
 
+  static inline bool validCmd(uint8_t* cmd) {
+    return !(*cmd == 0 || *cmd > CMDHealthCheck);
+  }
+
   static inline void RecvCMDRoutine(byte *b) {
     LOG_TRACE(F("Reading the command byte\n"));
 
     uint8_t cmdVal = Command(*b);
-    if (cmdVal == 0 || cmdVal > CMDData) {
+    if (!validCmd(&cmdVal)) {
       LOG_TRACE(F("Invalid CMD byte: 0x%02x. Resetting parser.\n"), cmdVal);
       ResetStateMachine();
       return;

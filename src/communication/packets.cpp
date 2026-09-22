@@ -24,3 +24,11 @@ void initWindowIDReply(WindowIDReply* pkt, int16_t id) {
   pkt->EndMarker = 0x03;
   pkt->wID = id;
 }
+
+void initHealthCheckReply(HealthCheckReply* pkt) {
+  memset(pkt, 0, sizeof(*pkt));
+
+  pkt->StartMarker = 0x02;
+  pkt->reply = 0x06;
+  pkt->EndMarker = 0x03;
+}

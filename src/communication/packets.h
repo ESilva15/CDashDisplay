@@ -2,6 +2,7 @@
 #define __PACKETS__
 
 #include "UIDimensions.h"
+#include <cstdint>
 #include <stdint.h>
 
 typedef uint8_t PacketType;
@@ -35,5 +36,13 @@ struct __attribute__((packed)) WindowIDReply {
 };
 
 void initWindowIDReply(WindowIDReply* pkt, int16_t id);
+
+struct __attribute__((packed)) HealthCheckReply {
+  uint8_t StartMarker;
+  uint8_t reply;
+  uint8_t EndMarker;
+};
+
+void initHealthCheckReply(HealthCheckReply* pkt);
 
 #endif

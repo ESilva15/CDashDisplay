@@ -12,6 +12,7 @@ typedef enum : uint8_t {
     CmdUpdateWinDims = 5, // NOTE: change this to a move cmd instead
     CmdUpdateWin = 6,
     CMDData = 7,
+    CMDHealthCheck = 9,
 } Command;
 
 char* CommandToStr(Command id);
