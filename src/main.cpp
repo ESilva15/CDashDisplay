@@ -133,7 +133,7 @@ void loop(void) {
       return;
     }
 
-    LOG_WARN(F("Command: %s\r\n"), CommandToStr(cmd));
+    LOG_WARN(F("Command: %s [0x%02x]\r\n"), CommandToStr(cmd), cmd);
     LOG_DEBUG(F("Response Payload Len: %d\r\n"), resp);
 
     // print_memory_stats();
@@ -225,6 +225,10 @@ void loop(void) {
         WalkieTalkie::SendData(&packet);
 
         break;
+      }
+      case CMDReset: {
+        LOG_INFO(F("CMDReset command came in\r\n"));
+        ESP.restart(); 
       }
       default:
         LOG_ERROR(F("Command: %s\n"), CommandToStr(cmd));
