@@ -22,3 +22,4 @@ update:
 
 cleanESlabs:
 	rm -rf .pio/libdeps/esp32-s3-devkitc-1/eslabsCurses
+	rm -rf .pio/libdeps/esp32-s3-devkitc-1/embeslogger

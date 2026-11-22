@@ -4,9 +4,18 @@ The 'C' is for Cheap.
 This project uses a cheap yellow display (ESP32-8048S043) as its foundation. It
 can be acquired for round 30-40€ on Aliexpress, for example.
 
-Currently I have a way to mount it on a G29 because its what I have.
-
 To drive it I one of my other projects: [ESDI](https://github.com/ESilva15/ESDI)
+
+
+It's physically compatible with two wheel bases:
+- G29
+- Moza R9 V3
+
+
+Example:
+
+![example of the display](./images/example_of_display.jpg)
+
 
 ## Many thanks
 - to [mgaman/ESP32-4827S043-LVGL](https://github.com/mgaman/ESP32-4827S043-LVGL): 
@@ -14,17 +23,27 @@ don't remember exactly how but it helped me understand how to set up this ESP32
 for development.
 
 
-![example of the display](./images/example_of_display.jpg)
 
 ## Assembly
+### G29
 It requires a very simple modification to the G29. The display will seat between
 the base and the steering wheel and for the stock G29 paddles to remain functional,
 the steering wheel must be spaced.
 
 I used simple spacers that I had laying around with OD≃8mm and ID≃5mm. They will
 go on the screws that screw the wheel to the base:
+
 ![example of the display](./images/spacer_in_screw.jpg "spacer in the screw")
 ![example of the display](./images/spacer_in_g29.jpg "spacer in the g29")
+
+
+### Moza R9 V3
+Just mount it on the front holes and adjust it to your needs.
+
+Can be tited, adjusted forwards, and up and down:
+
+![example of moza r9 mounts](./images/moza_r9_sideview.jpg)
+
 
 # Roadmap
 - [ ] Simhub support

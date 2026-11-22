@@ -14,6 +14,10 @@ char* CommandToStr(Command id) {
       return (char*)"CmdUpdateWinDims";
     case CMDData:
       return (char*)"CMDData";
+    case CMDHealthCheck:
+      return (char*)"CMDHealthCheck";
+    case CMDReset:
+      return (char*)"CMDReset";
     default:
       return (char*)"CmdUnknown";
   }
