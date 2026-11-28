@@ -39,6 +39,7 @@ namespace Window {
 
   void printUIDestroyWindowPacket(UIDestroyWindowPacket *win);
   int8_t Destroy(uint8_t *payload, Curses::Screen *mainScreen);
+  int8_t ClearScreen(Curses::Screen *mainScreen);
 
   // NOTE: if I make the window update send these fields with the current
   // values I can reduce the code for this to a single struct instead I reckon

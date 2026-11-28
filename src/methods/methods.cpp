@@ -209,6 +209,23 @@ namespace Window {
 
     return win.WinID;
   }
+
+  int8_t ClearScreen(Curses::Screen *mainScreen) {
+    if (!mainScreen || !mainScreen->mainWindowHandle) {
+      // TODO: log some error here
+      return -1;
+    }
+
+    UIElement *mainWindow = mainScreen->mainWindowHandle;
+    uint8_t count = mainWindow->ChildrenCount();
+
+    for(int k = 0; k < count; k++) {
+      // Luckily this will work all the time
+      mainWindow->RemoveChild(mainWindow->children[k]);
+    }
+
+    return 0;
+  }
 };
 
 namespace Data {
