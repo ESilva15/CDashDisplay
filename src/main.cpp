@@ -119,8 +119,6 @@ void print_memory_stats() {
     LOG_INFO(F("  Min Free:  %u bytes (Historic peak usage)\r\n"), min_free);
 }
 
-bool already_connected = false;
-
 void loop(void) {
   uint64_t cur = millis();
 
@@ -135,30 +133,19 @@ void loop(void) {
       return;
     }
 
-    LOG_WARN(F("Command: %s [0x%02x]\r\n"), CommandToStr(cmd), cmd);
-    LOG_DEBUG(F("Response Payload Len: %d\r\n"), resp);
+    LOG_INFO(F("Command: %s [0x%02x]\r\n"), CommandToStr(cmd), cmd);
+    LOG_INFO(F("Response Payload Len: %d\r\n"), resp);
 
     // print_memory_stats();
   
     switch(cmd) {
       case CmdRequestID:
-        // if its already connected we must clear the contents of the screen
-        // otherwise we must implement a synchronization mechanism or something
-        // But before going that route I want to implement something where the computer
-        // is the source of truth, always
-        if(already_connected) {
-          uint8_t res = Window::ClearScreen(&mainScreen);
-          LOG_INFO("Screen was cleared... hopefully\r\n");
-        }
-
         IdentificationPacket papers;
         initIdentificationPacket(&papers, ESLABS_DEVICE_NAME, ESLABS_DEVICE_ID); 
         WalkieTalkie::SendData(&papers);
 
         LOG_INFO(F("Connection request came in\r\n"));
         LOG_INFO(F("Replied with something \r\n\n"));
-
-        already_connected = true;
 
         break;
       case CmdCreateWindow: {
@@ -242,6 +229,12 @@ void loop(void) {
       case CMDReset: {
         LOG_INFO(F("CMDReset command came in\r\n"));
         ESP.restart(); 
+      }
+      case CMDHardRestart: {
+        // Must clear all variables 
+        LOG_INFO(F("CMDHardRestart command came in\r\n"));
+        mainScreen.Clear();
+        break;
       }
       default:
         LOG_ERROR(F("Command: %s\n"), CommandToStr(cmd));

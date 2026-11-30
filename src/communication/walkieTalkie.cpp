@@ -22,7 +22,7 @@ namespace WalkieTalkie {
   }
 
   static inline bool validCmd(uint8_t* cmd) {
-    return !(*cmd == 0 || *cmd > CMDReset);
+    return !(*cmd == 0 || *cmd > CMDLastCMDID);
   }
 
   static inline void RecvCMDRoutine(byte *b) {

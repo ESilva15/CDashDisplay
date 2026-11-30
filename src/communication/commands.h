@@ -14,6 +14,8 @@ typedef enum : uint8_t {
     CMDData = 7,
     CMDHealthCheck = 9,
     CMDReset = 10,
+    CMDHardRestart = 11, // Resets the state of our firmware, not the whole device
+    CMDLastCMDID = 11,
 } Command;
 
 char* CommandToStr(Command id);

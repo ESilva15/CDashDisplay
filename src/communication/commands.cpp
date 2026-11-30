@@ -18,6 +18,8 @@ char* CommandToStr(Command id) {
       return (char*)"CMDHealthCheck";
     case CMDReset:
       return (char*)"CMDReset";
+    case CMDHardRestart:
+      return (char*)"CMDHardRestart";
     default:
       return (char*)"CmdUnknown";
   }
